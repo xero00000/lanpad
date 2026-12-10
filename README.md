@@ -12,9 +12,9 @@ Android asks you to allow installs from the app that opened the file, such as Ch
 
 If Play Protect blocks the install, open the warning and choose **More details**, then **Install anyway**. Compare the installed app with the certificate below if you want to confirm the file.
 
-Releases from 1.0.1 on are signed with Lan Pad's release key. A newer release installs over the previous one and keeps the saved sign-in. The certificate name is `CN=Lan Pad, O=xero00000`, and its SHA-256 fingerprint is `b4893d3424efb656cd8a8d178fa266a15ec485c7545fedcf4cfc7fca3acaee33`.
+Releases from 1.0.1 on are signed with Lan Pad's release key. 1.0.2 installs over 1.0.1 and keeps the saved sign-in. The certificate name is `CN=Lan Pad, O=xero00000`, and its SHA-256 fingerprint is `b4893d3424efb656cd8a8d178fa266a15ec485c7545fedcf4cfc7fca3acaee33`.
 
-The 1.0 APK was signed with a debug key. Uninstall that copy before installing 1.0.1, then sign in again. Android will not replace a debug-signed install with the release.
+The 1.0 APK was signed with a debug key. Uninstall that copy before installing 1.0.2, then sign in again. Android will not replace a debug-signed install with the release.
 
 ## Set up the Xbox
 
@@ -31,7 +31,9 @@ If the TV goes quiet while Lan Pad is connected, the console is treating the lin
 3. Choose the console and tap **Connect**.
 4. Leave Lan Pad open.
 
-A DualSense or DualSense Edge on a data cable plays adaptive trigger rumble. The phone asks permission the first time that controller is plugged in. Xbox remote play sends trigger-motor strength, and Lan Pad turns that strength into the DualSense vibration effect. Bluetooth controllers keep working as analog triggers.
+A DualSense or DualSense Edge on a data cable plays adaptive trigger rumble. This is in 1.0.2. The phone asks permission the first time that controller is plugged in. Xbox remote play sends trigger-motor strength, and Lan Pad turns that strength into the DualSense vibration effect, so the trigger buzzes while the game rumbles it. Bluetooth controllers keep working as analog triggers.
+
+On that USB controller, Cross is A, Circle is B, Square is X, and Triangle is Y. Create is View, Options is Menu, and the PS button is the Xbox button.
 
 The controller's Xbox button normally leaves the app and opens the Android home screen. On the connected screen, tap **Keep the Xbox button here** and turn the Lan Pad accessibility shortcut on. That shortcut only catches the Xbox button from a controller. It does not read what is on screen.
 

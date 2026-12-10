@@ -6,9 +6,11 @@ The phone has to stay on the controller screen. After 30 seconds without a touch
 
 ## Install
 
-Android 8 or newer. Download `lanpad-1.0.apk` from the [releases](https://github.com/xero00000/lanpad/releases) page and open it. Android will ask you to allow the install.
+Android 8 or newer. Download the latest APK from the [releases](https://github.com/xero00000/lanpad/releases) page and open it. Android will ask you to allow the install.
 
-The published APK is signed with the debug key, so a later install replaces the copy already on the phone and keeps the saved sign-in.
+Releases from 1.0.1 on are signed with Lan Pad's release key. A newer release installs over the previous one and keeps the saved sign-in. The certificate name is `CN=Lan Pad, O=xero00000`, and its SHA-256 fingerprint is `b4893d3424efb656cd8a8d178fa266a15ec485c7545fedcf4cfc7fca3acaee33`.
+
+The 1.0 APK was signed with a debug key. Uninstall that copy before installing 1.0.1, then sign in again. Android will not replace a debug-signed install with the release.
 
 ## Set up the Xbox
 
@@ -35,6 +37,20 @@ The project uses JDK 17 and Android SDK 36.
 ./gradlew assembleDebug
 ```
 
-The APK is written to `app/build/outputs/apk/debug/app-debug.apk`.
+The debug APK is `app/build/outputs/apk/debug/app-debug.apk`. It is signed with the debug key on your machine, so it does not update a phone that already has the public release.
 
-`gradle.properties` sets `org.gradle.java.home` to a JDK 17 install on this machine. Point that at your own JDK 17 if the path is different. `local.properties` holds the Android SDK path and is not in git.
+`local.properties` is not in git. Create it with the Android SDK path:
+
+```
+sdk.dir=/path/to/Android/Sdk
+```
+
+If `java` on your PATH is newer than 17, set the JDK in `~/.gradle/gradle.properties`:
+
+```
+org.gradle.java.home=/path/to/jdk-17
+```
+
+That file stays in your home directory. Android's `local.properties` does not choose the Gradle JDK.
+
+`./gradlew assembleRelease` signs the APK when `keystore.properties` is present in the project root. That file is not in git. Without it, the release APK is unsigned.

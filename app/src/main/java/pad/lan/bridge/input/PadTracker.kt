@@ -3,11 +3,16 @@ package pad.lan.bridge.input
 import android.view.InputDevice
 import android.view.KeyEvent
 import android.view.MotionEvent
+import pad.lan.bridge.protocol.DualSense
 import pad.lan.bridge.protocol.InputReport
 import pad.lan.bridge.stream.PadSnapshot
+import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicReference
 
-class PadTracker(private val pads: AtomicReference<PadSnapshot>) {
+class PadTracker(
+    private val pads: AtomicReference<PadSnapshot>,
+    private val usbSony: AtomicBoolean = AtomicBoolean(false),
+) {
     private val lock = Any()
     private var keyButtons = 0
     private var hatButtons = 0
@@ -25,6 +30,7 @@ class PadTracker(private val pads: AtomicReference<PadSnapshot>) {
     fun onKey(event: KeyEvent): Boolean {
         val device = event.device ?: return false
         if (!isGamepad(device)) return false
+        if (usbSony.get() && DualSense.isPad(device.vendorId, device.productId)) return true
         val bit = bitFor(event.keyCode) ?: return false
         val down = event.action == KeyEvent.ACTION_DOWN
         if (event.action != KeyEvent.ACTION_DOWN && event.action != KeyEvent.ACTION_UP) return true
@@ -43,6 +49,7 @@ class PadTracker(private val pads: AtomicReference<PadSnapshot>) {
     fun onMotion(event: MotionEvent): Boolean {
         val device = event.device ?: return false
         if (!isGamepad(device)) return false
+        if (usbSony.get() && DualSense.isPad(device.vendorId, device.productId)) return true
         if (event.action != MotionEvent.ACTION_MOVE && event.action != MotionEvent.ACTION_HOVER_MOVE) return false
         synchronized(lock) {
             name = device.name ?: "Controller"

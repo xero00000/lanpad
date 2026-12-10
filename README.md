@@ -31,6 +31,8 @@ If the TV goes quiet while Lan Pad is connected, the console is treating the lin
 3. Choose the console and tap **Connect**.
 4. Leave Lan Pad open.
 
+A DualSense or DualSense Edge on a data cable plays adaptive trigger rumble. The phone asks permission the first time that controller is plugged in. Xbox remote play sends trigger-motor strength, and Lan Pad turns that strength into the DualSense vibration effect. Bluetooth controllers keep working as analog triggers.
+
 The controller's Xbox button normally leaves the app and opens the Android home screen. On the connected screen, tap **Keep the Xbox button here** and turn the Lan Pad accessibility shortcut on. That shortcut only catches the Xbox button from a controller. It does not read what is on screen.
 
 ## Build

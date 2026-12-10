@@ -410,7 +410,7 @@ private fun Live(screen: Screen.Live) {
         Text("${screen.packets} reports sent", color = Muted, fontSize = 14.sp)
     }
     Text(
-        "The screen goes dark after 30 seconds. Touch it to bring the controls back. Leave Lan Pad open so button presses keep arriving.",
+        "The screen goes dark after 30 seconds. Touch it to bring the controls back. Leave Lan Pad open so button presses keep arriving. A DualSense on a data USB cable plays trigger rumble from the game.",
         color = Muted,
         fontSize = 16.sp,
         lineHeight = 22.sp,
@@ -420,7 +420,10 @@ private fun Live(screen: Screen.Live) {
     val owner = LocalLifecycleOwner.current
     DisposableEffect(owner) {
         val observer = LifecycleEventObserver { _, event ->
-            if (event == Lifecycle.Event.ON_RESUME) guideReady = GuideKeyService.enabled(context)
+            if (event == Lifecycle.Event.ON_RESUME) {
+                guideReady = GuideKeyService.enabled(context)
+                BridgeRuntime.from(context).rescanPads()
+            }
         }
         owner.lifecycle.addObserver(observer)
         onDispose { owner.lifecycle.removeObserver(observer) }

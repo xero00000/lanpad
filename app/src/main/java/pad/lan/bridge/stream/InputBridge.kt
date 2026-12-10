@@ -16,6 +16,7 @@ import org.webrtc.SdpObserver
 import org.webrtc.SessionDescription
 import pad.lan.bridge.net.HomeSession
 import pad.lan.bridge.protocol.InputReport
+import pad.lan.bridge.protocol.VibrationSink
 import pad.lan.bridge.protocol.consoleOffer
 import pad.lan.bridge.protocol.extraLanCandidates
 import pad.lan.bridge.protocol.hasLanHost
@@ -58,6 +59,7 @@ class InputBridge(
     context: Context,
     private val events: BridgeEvents,
     private val pads: AtomicReference<PadSnapshot>,
+    private val triggers: VibrationSink = VibrationSink { },
 ) {
     private val appContext = context.applicationContext
     private val thread = HandlerThread("lanpad-rtc").also { it.start() }
@@ -164,6 +166,7 @@ class InputBridge(
         channel(pc, "chat", "chatV1")
         control = channel(pc, "control", "controlV1")
         input = channel(pc, "input", "1.0")
+        watchInput(input)
         message = channel(pc, "message", "messageV1")
         pc.addTransceiver(
             org.webrtc.MediaStreamTrack.MediaType.MEDIA_TYPE_AUDIO,
@@ -264,6 +267,22 @@ class InputBridge(
 
     private fun sendHandshake() {
         send(message, JSONObject().put("type", "Handshake").put("version", "messageV1").put("id", newId()).put("cv", "0"))
+    }
+
+    private fun watchInput(channel: DataChannel?) {
+        channel?.registerObserver(object : DataChannel.Observer {
+            override fun onBufferedAmountChange(previousAmount: Long) {}
+            override fun onStateChange() {}
+            override fun onMessage(buffer: DataChannel.Buffer) {
+                val data = buffer.data
+                val bytes = ByteArray(data.remaining())
+                data.get(bytes)
+                try {
+                    triggers.onPacket(bytes)
+                } catch (_: Exception) {
+                }
+            }
+        })
     }
 
     private fun onControlMessage(buffer: DataChannel.Buffer) {

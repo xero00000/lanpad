@@ -17,6 +17,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import pad.lan.bridge.input.DualSenseLink
 import pad.lan.bridge.input.PadTracker
 import pad.lan.bridge.net.DeviceLogin
 import pad.lan.bridge.net.PlaySession
@@ -28,6 +29,7 @@ import pad.lan.bridge.stream.InputBridge
 import pad.lan.bridge.stream.PadSnapshot
 import pad.lan.bridge.ui.BridgeService
 import java.io.IOException
+import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicReference
 
 sealed interface Screen {
@@ -57,9 +59,11 @@ class BridgeRuntime(private val app: Application) {
     private val auth = XboxAuth(http)
     private val remote = RemotePlay(http, auth)
     private val pads = AtomicReference(PadSnapshot())
-    val tracker = PadTracker(pads)
+    private val usbSony = AtomicBoolean(false)
+    val tracker = PadTracker(pads, usbSony)
     private var play: PlaySession? = null
     private var bridge: InputBridge? = null
+    private var dualSense: DualSenseLink? = null
     private var job: Job? = null
     private val screenState = MutableStateFlow<Screen>(Screen.SignedOut())
     val screen: StateFlow<Screen> = screenState
@@ -106,6 +110,7 @@ class BridgeRuntime(private val app: Application) {
     fun connect(console: XboxConsole) {
         val current = play ?: return
         job?.cancel()
+        releaseTriggers(dualSense)
         screenState.value = Screen.Live(
             consoleName = console.name,
             status = "Waking the Xbox",
@@ -117,6 +122,9 @@ class BridgeRuntime(private val app: Application) {
             audioBytes = 0,
         )
         app.startForegroundService(Intent(app, BridgeService::class.java))
+        val triggers = DualSenseLink(app, pads, usbSony) { notePad() }
+        dualSense = triggers
+        triggers.start()
         job = scope.launch {
             try {
                 val home = withContext(Dispatchers.IO) {
@@ -127,13 +135,17 @@ class BridgeRuntime(private val app: Application) {
                     updateLive { it.copy(status = "Starting remote play") }
                     remote.start(current, console.id)
                 }
-                val link = InputBridge(app, events(console.name), pads)
+                val link = InputBridge(app, events(console.name), pads, triggers)
                 bridge = link
                 link.start(home)
             } catch (error: Exception) {
-                if (error is CancellationException) throw error
+                if (error is CancellationException) {
+                    releaseTriggers(triggers)
+                    throw error
+                }
                 bridge?.stop()
                 bridge = null
+                releaseTriggers(triggers)
                 app.stopService(Intent(app, BridgeService::class.java))
                 if (error is RemotePlay.SignedOut) {
                     signOut()
@@ -152,6 +164,10 @@ class BridgeRuntime(private val app: Application) {
                 }
             }
         }
+    }
+
+    fun rescanPads() {
+        dualSense?.rescan()
     }
 
     fun disconnect() {
@@ -176,6 +192,7 @@ class BridgeRuntime(private val app: Application) {
         job?.cancel()
         bridge?.stop()
         bridge = null
+        releaseTriggers(dualSense)
         app.stopService(Intent(app, BridgeService::class.java))
     }
 
@@ -285,6 +302,11 @@ class BridgeRuntime(private val app: Application) {
         return message.ifBlank { "Sign-in failed" }
     }
 
+    private fun releaseTriggers(link: DualSenseLink?) {
+        link?.stop()
+        if (link == null || dualSense === link) dualSense = null
+    }
+
     private fun remember(session: PlaySession) {
         play = session
         prefs().edit().putString(KEY_REFRESH, session.refreshToken).apply()
@@ -300,6 +322,7 @@ class BridgeRuntime(private val app: Application) {
         override fun closed(message: String?) {
             scope.launch {
                 bridge = null
+                releaseTriggers(dualSense)
                 app.stopService(Intent(app, BridgeService::class.java))
                 val session = play
                 if (session == null) {

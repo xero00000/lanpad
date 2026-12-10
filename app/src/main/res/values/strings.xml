@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="guide_key_desc">Sends the controller Xbox button to the console instead of leaving Lan Pad. It does not read what is on screen.</string>
+</resources>
